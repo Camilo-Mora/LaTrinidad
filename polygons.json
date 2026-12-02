@@ -1,7 +1,7 @@
 {
   "version": 2,
   "description": "La Trinidad - Polygons and Layer Settings",
-  "exportedAt": "2026-11-06T01:34:55.743Z",
+  "exportedAt": "2026-12-02T02:24:27.814Z",
   "polygons": [
     {
       "id": 4,
@@ -211,7 +211,7 @@
           "y": 1943379.2349
         }
       ],
-      "visible": true,
+      "visible": false,
       "fillColor": "#ffd600",
       "lineOpacity": 1,
       "gradBuffer": false,
@@ -696,7 +696,7 @@
     {
       "id": 11,
       "name": "PedroInvasion",
-      "color": "#ff6d00",
+      "color": "#ff9100",
       "fillOpacity": 0.15,
       "lineWidth": 2.5,
       "lineType": "solid",
@@ -725,8 +725,12 @@
           "y": 1943288.317582746
         },
         {
-          "x": 4644902.651318809,
-          "y": 1943313.6646443522
+          "x": 4644875.547950407,
+          "y": 1943287.9945222568
+        },
+        {
+          "x": 4644902.7323533995,
+          "y": 1943313.7632083443
         }
       ],
       "fillColor": "#ff6d00",
@@ -737,7 +741,10 @@
       "gradScale": "viridis",
       "gradStartOpacity": 0.6,
       "gradEndOpacity": 0.05,
-      "gradReverseColors": false
+      "gradReverseColors": false,
+      "closed": true,
+      "gradStartOp": 0.7,
+      "gradEndOp": 0
     },
     {
       "id": 3,
@@ -2465,8 +2472,8 @@
       "lineWidth": 5,
       "lineType": "solid",
       "showArea": false,
-      "showNodes": true,
-      "visible": true,
+      "showNodes": false,
+      "visible": false,
       "closed": true,
       "gradBuffer": false,
       "gradDist": 50,
