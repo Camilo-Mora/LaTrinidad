@@ -1331,6 +1331,9 @@ Use this index to quickly jump to sections using text search (Ctrl+F or grep).
         <button type="button" id="btn-case-export-hd" class="btn-case-hd" title="Descargar imagen del caso en máxima resolución 4K (PNG)">
           📸
         </button>
+        <button type="button" id="btn-case-export-reduced" class="btn-case-hd" title="Descargar imagen reducida del caso (JPEG, archivo pequeño para documentos)">
+          🗜️
+        </button>
         <button type="button" id="btn-open-export-modal" class="btn-case-hd" title="Exportar vectores del caso o escrituras (DXF / GeoJSON)">
           📥
         </button>
@@ -1752,6 +1755,7 @@ Use this index to quickly jump to sections using text search (Ctrl+F or grep).
             </div>
             <!-- HD Export -->
             <button id="btn-case-export-hd-side" class="btn btn-success" style="width:100%;" title="Exportar vista del caso en máxima resolución 4K (PNG)">📸 Descargar Imagen 4K (PNG)</button>
+            <button id="btn-case-export-reduced-side" class="btn btn-secondary" style="width:100%;margin-top:6px;" title="Exportar vista del caso en tamaño reducido (JPEG, archivo pequeño para documentos)">📸 Imagen reducida (JPEG)</button>
             <p style="font-size:0.68rem;color:var(--text-muted);margin-top:4px;margin-bottom:0;">In Case mode: selected polygons shown in full color. Toggle B&amp;W above to switch the background between greyscale-spotlight and full color. Drag labels on the Field map.</p>
           </div>
         </section>
@@ -16666,7 +16670,45 @@ function drawLayerByKeyExport(key, ctx, vpExp, EXP_H, scaleRatio, ac) {
   }
 }
 
-async function exportCaseImageHD() {
+// ── Reduced case export settings (internal, edit here) ──────────────────────
+// Used by the "Imagen reducida (JPEG)" buttons. The 4K PNG export ignores them.
+const EXPORT_REDUCED = {
+  WIDTH: 1920,        // output canvas width in px (4K export uses 3840)
+  BG_FACTOR: 0.5,     // background raster resolution relative to the canvas (1 = full)
+  JPEG_QUALITY: 0.85  // 0..1
+};
+
+// Draws a background raster at reduced resolution and stretches it onto ctx.
+// Vector layers, labels and badges are drawn afterwards at full canvas resolution.
+// With factor >= 1 this is exactly the original direct draw.
+function drawExportBackground(ctx, vp, EXP_W, EXP_H, factor, drawFn) {
+  if (!factor || factor >= 1) {
+    drawFn(ctx, vp, EXP_H);
+    return;
+  }
+  const bw = Math.max(1, Math.ceil(EXP_W * factor));
+  const bh = Math.max(1, Math.ceil(EXP_H * factor));
+  const bg = document.createElement("canvas");
+  bg.width = bw;
+  bg.height = bh;
+  const vpBg = {
+    scale: vp.scale * factor,
+    offsetX: vp.offsetX * factor,
+    offsetY: vp.offsetY * factor,
+    bbox: vp.bbox
+  };
+  drawFn(bg.getContext("2d"), vpBg, bh);
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  // Exact inverse mapping (y axis is flipped from the canvas bottom)
+  ctx.drawImage(bg, 0, EXP_H - bh / factor, bw / factor, bh / factor);
+  ctx.restore();
+}
+
+async function exportCaseImageHD(options) {
+  const reduced = !!(options && options.reduced === true);
+  const bgFactor = reduced ? EXPORT_REDUCED.BG_FACTOR : 1;
   try {
     let ac = getActiveCase();
     if (!ac) {
@@ -16724,7 +16766,7 @@ async function exportCaseImageHD() {
     const isDualExport = state.showHistoricalWindow && state.activeHistoricalId && state.historicalImages[state.activeHistoricalId] && state.historicalImages[state.activeHistoricalId].loaded;
 
     // MAXIMUM RESOLUTION 4K EXPORT (3840px width) strictly cropped to the active canvas viewport
-    const TARGET_4K_W = 3840;
+    const TARGET_4K_W = reduced ? EXPORT_REDUCED.WIDTH : 3840;
     const canvasW = canvasTrue?.width || 800;
     const canvasH = canvasTrue?.height || 600;
 
@@ -16780,7 +16822,7 @@ async function exportCaseImageHD() {
       ctx.beginPath();
       ctx.rect(0, 0, panelW_hist, EXP_H);
       ctx.clip();
-      drawHistoricalRaster(ctx, vpLeft, EXP_H);
+      drawExportBackground(ctx, vpLeft, EXP_W, EXP_H, bgFactor, (c, v, h) => drawHistoricalRaster(c, v, h));
       order.forEach(key => drawLayerByKeyExport(key, ctx, vpLeft, EXP_H, scaleFactor, ac));
       if (!order.includes("dxf_296") && state.showReconstructedPolygon !== false) {
         drawReconstructedPolygonExport(ctx, vpLeft, EXP_H, scaleFactor);
@@ -16828,7 +16870,7 @@ async function exportCaseImageHD() {
       ctx.clip();
       const showGeo = ac.layers ? (ac.layers.geotiff !== false) : true;
       if (showGeo) {
-        drawFieldBackgroundForExport(ctx, vpRight, EXP_H, scaleFactor, ac);
+        drawExportBackground(ctx, vpRight, EXP_W, EXP_H, bgFactor, (c, v, h) => drawFieldBackgroundForExport(c, v, h, scaleFactor, ac));
       }
       order.forEach(key => drawLayerByKeyExport(key, ctx, vpRight, EXP_H, scaleFactor, ac));
       if (!order.includes("dxf_296") && state.showReconstructedPolygon !== false) {
@@ -16893,7 +16935,7 @@ async function exportCaseImageHD() {
 
       const showGeo = ac.layers ? (ac.layers.geotiff !== false) : true;
       if (showGeo) {
-        drawFieldBackgroundForExport(ctx, vpExp, EXP_H, scaleFactor, ac);
+        drawExportBackground(ctx, vpExp, EXP_W, EXP_H, bgFactor, (c, v, h) => drawFieldBackgroundForExport(c, v, h, scaleFactor, ac));
       }
 
       order.forEach(key => drawLayerByKeyExport(key, ctx, vpExp, EXP_H, scaleFactor, ac));
@@ -16943,21 +16985,26 @@ async function exportCaseImageHD() {
       ctx.restore();
     }
 
+    const outName = reduced ? `Caso_${safeName}_reducida.jpg` : `Caso_${safeName}.png`;
+    const outMime = reduced ? "image/jpeg" : "image/png";
+    const outQuality = reduced ? EXPORT_REDUCED.JPEG_QUALITY : undefined;
+    const outLabel = reduced ? "Imagen reducida exportada" : "Imagen 4K exportada";
+
     const triggerDownload = (url, sizeStr = "") => {
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Caso_${safeName}.png`;
+      a.download = outName;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      statusBar.textContent = `✅ Imagen 4K exportada${sizeStr ? " (" + sizeStr + ")" : ""}: Caso_${safeName}.png`;
+      statusBar.textContent = `✅ ${outLabel}${sizeStr ? " (" + sizeStr + ")" : ""}: ${outName}`;
     };
 
     if (offCanvas.toBlob) {
       offCanvas.toBlob(blob => {
         if (!blob) {
           try {
-            const dataUrl = offCanvas.toDataURL("image/png");
+            const dataUrl = offCanvas.toDataURL(outMime, outQuality);
             triggerDownload(dataUrl);
           } catch (e) {
             statusBar.textContent = "❌ Export error: " + e.message;
@@ -16969,9 +17016,9 @@ async function exportCaseImageHD() {
         const url = URL.createObjectURL(blob);
         triggerDownload(url, sizeStr);
         setTimeout(() => URL.revokeObjectURL(url), 10000);
-      }, "image/png");
+      }, outMime, outQuality);
     } else {
-      const dataUrl = offCanvas.toDataURL("image/png");
+      const dataUrl = offCanvas.toDataURL(outMime, outQuality);
       triggerDownload(dataUrl);
     }
   } catch (err) {
@@ -17163,6 +17210,10 @@ function setupCasesPanel() {
   ["btn-case-export-hd", "btn-case-export-hd-side"].forEach(id => {
     const btn = document.getElementById(id);
     if (btn) btn.addEventListener("click", exportCaseImageHD);
+  });
+  ["btn-case-export-reduced", "btn-case-export-reduced-side"].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) btn.addEventListener("click", () => exportCaseImageHD({ reduced: true }));
   });
   const btnDelLbl = document.getElementById("btn-lbl-delete");
   if (btnDelLbl) btnDelLbl.addEventListener("click", deleteSelectedLabel);
