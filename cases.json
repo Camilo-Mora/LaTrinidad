@@ -531,7 +531,7 @@
       },
       {
         "id": "lbl_1790055426610",
-        "text": "[size=35]Plano original Lote #5[/size]\nEscritura 1073 de 1973\nArea reportada en documento:[size=35]10,604m²[/size]\nFMI 378-185657",
+        "text": "[size=35]Plano original Lote #5[/size]\nEscritura 1073 de 1973\nArea reportada en documento:[size=35]10,604m²[/size]\nFMI 378-86553",
         "worldX": 4644903.268262314,
         "worldY": 1943145.7721348691,
         "fontSize": 20,
@@ -3327,7 +3327,7 @@
         "padding": 5,
         "_box": {
           "x": 133.7849126458168,
-          "y": 120.22490528039634,
+          "y": 120.72490528039634,
           "w": 379.4333190917969,
           "h": 116
         },
@@ -3341,7 +3341,7 @@
       },
       {
         "id": "lbl_-891041296",
-        "text": "Plano original Lote #5\nEscritura 1073 de 1973; FMI 378-185657.\n[size=15]Area reportada en documento: [/size]10,604m²",
+        "text": "Plano original Lote #5\nEscritura 1073 de 1973; FMI 378-86553\n[size=15]Area reportada en documento: [/size]10,604m²",
         "worldX": 4644955.1940905545,
         "worldY": 1943203.249445785,
         "fontSize": 20,
@@ -3355,8 +3355,8 @@
         "padding": 4,
         "_box": {
           "x": 812.3866369817406,
-          "y": 564.4904083758593,
-          "w": 388.5666809082031,
+          "y": 564.9904083758593,
+          "w": 371.8666687011719,
           "h": 83
         },
         "showBorder": false,
@@ -3383,7 +3383,7 @@
         "padding": 3,
         "_box": {
           "x": 295.75395884364843,
-          "y": 442.66951679065824,
+          "y": 443.16951679065824,
           "w": 113.53333282470703,
           "h": 31
         },
@@ -3412,7 +3412,7 @@
         "padding": 3,
         "_box": {
           "x": 353.50954950228333,
-          "y": 603.7760505564511,
+          "y": 604.2760505564511,
           "w": 125.03333282470703,
           "h": 31
         },
@@ -4511,7 +4511,7 @@
         "padding": 5,
         "_box": {
           "x": 129.10453966632485,
-          "y": 147.39074498880655,
+          "y": 147.89074498880655,
           "w": 379.4333190917969,
           "h": 116
         },
@@ -4525,7 +4525,7 @@
       },
       {
         "id": "lbl_-891677727",
-        "text": "Plano original Lote #5\n[size=15]Area reportada en documento: [/size]10,604m²\nEscritura 1073 de 1973; FMI 378-185657.",
+        "text": "Plano original Lote #5\n[size=15]Area reportada en documento: [/size]10,604m²\nEscritura 1073 de 1973; FMI 378-86553",
         "worldX": 4644910.604417801,
         "worldY": 1943171.90380657,
         "fontSize": 20,
@@ -4539,8 +4539,8 @@
         "padding": 4,
         "_box": {
           "x": 670.27939867042,
-          "y": 604.3699994189665,
-          "w": 388.5666809082031,
+          "y": 604.8699994189665,
+          "w": 371.8666687011719,
           "h": 83
         },
         "showBorder": false,
@@ -4567,7 +4567,7 @@
         "padding": 3,
         "_box": {
           "x": 246.34477188065648,
-          "y": 406.1160257626325,
+          "y": 406.6160257626325,
           "w": 113.53333282470703,
           "h": 31
         },
@@ -4596,7 +4596,7 @@
         "padding": 3,
         "_box": {
           "x": 323.6909460276365,
-          "y": 568.3241514312103,
+          "y": 568.8241514312103,
           "w": 125.03333282470703,
           "h": 31
         },
@@ -5654,7 +5654,7 @@
       },
       {
         "id": "lbl_-891057664",
-        "text": "Plano original Lote #5\nEscritura 1073 de 1973; FMI 378-185657\n[size=15]Area reportada en documento: [/size]10,604m²",
+        "text": "Plano original Lote #5\nEscritura 1073 de 1973; FMI 378-86553\n[size=15]Area reportada en documento: [/size]10,604m²",
         "worldX": 4644983.776726905,
         "worldY": 1943221.811400673,
         "fontSize": 20,
@@ -5669,7 +5669,7 @@
         "_box": {
           "x": 943.8349548298866,
           "y": 539.082125258632,
-          "w": 383,
+          "w": 371.8666687011719,
           "h": 83
         },
         "showBorder": false,
@@ -24381,7 +24381,7 @@
         "padding": 7,
         "_box": {
           "x": 733.5,
-          "y": 93,
+          "y": 93.5,
           "w": 215.3333282470703,
           "h": 64
         },
@@ -24409,7 +24409,7 @@
         "padding": 7,
         "_box": {
           "x": 1052.4999999981374,
-          "y": 376,
+          "y": 376.5,
           "w": 102.03333282470703,
           "h": 32
         },
